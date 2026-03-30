@@ -1,26 +1,44 @@
 import math
 
 
-def is_root_of_two(x):
-    # x is an nth root of 2 if x^n = 2, so n = log(2) / log(x)
-    if x <= 0 or x == 1:
+def ordinal(n):
+    if 10 <= n % 100 <= 20:
+        suffix = "th"
+    else:
+        suffix = {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suffix}"
+
+
+def is_root_or_power_of_two(x, max_n=1000):
+    if x <= 0:
         return None
-    n = math.log(2) / math.log(x)
-    rounded = round(n)
-    if rounded >= 1 and abs(n - rounded) < 1e-9:
-        return rounded
+
+    log2x = math.log2(x)
+
+    # x = 2^(1/n) — x is the nth root of 2
+    if log2x > 0:
+        n = round(1 / log2x)
+        if 1 <= n <= max_n and math.isclose(log2x, 1 / n, rel_tol=1e-9):
+            return "root", n
+
+    # x = 2^n — x is 2 raised to the power n
+    n = round(log2x)
+    if n >= 1 and abs(log2x - n) < 1e-9:
+        return "power", n
+
     return None
 
 
-def ordinal(n):
-    if n == 1:
-        return "1st"
-    elif n == 2:
-        return "2nd"
-    elif n == 3:
-        return "3rd"
-    else:
-        return f"{n}th"
+def nearest_power_of_two(x):
+    if x <= 0:
+        return None, None, None
+    log2x = math.log2(x)
+    n_low = math.floor(log2x)
+    n_high = math.ceil(log2x)
+    low, high = 2 ** n_low, 2 ** n_high
+    if abs(x - low) <= abs(x - high):
+        return n_low, low, abs(x - low)
+    return n_high, high, abs(x - high)
 
 
 def main():
@@ -30,11 +48,22 @@ def main():
         print("That's not a valid number.")
         return
 
-    n = is_root_of_two(x)
-    if n is not None:
-        print(f"{x} is the {ordinal(n)} root of 2.")
+    if x <= 0:
+        print("Please enter a positive number.")
+        return
+
+    result = is_root_or_power_of_two(x)
+
+    if result:
+        kind, n = result
+        if kind == "root":
+            print(f"{x} is the {ordinal(n)} root of 2 (2^(1/{n}))")
+        else:
+            print(f"{x} is 2 to the power of {n} (2^{n})")
     else:
-        print(f"{x} is not a root of 2.")
+        n, power, remainder = nearest_power_of_two(x)
+        print(f"{x} is not a power of 2.")
+        print(f"Nearest: 2^{n} = {power} (off by {remainder:.6f})")
 
 
 main()
